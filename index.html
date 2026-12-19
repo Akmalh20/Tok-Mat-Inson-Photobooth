@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tok Mat &amp; Tok Inson — Ruang Foto Kenangan</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (Tajuk Klasik) & Plus Jakarta Sans (UI Moden) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ivory: '#FAF7F0',
+            champagne: '#F2E8D5',
+            gold: {
+              DEFAULT: '#C59B43',
+              light: '#DFC178',
+              dark: '#967227',
+            },
+            emeraldDeep: '#173B2D',
+            maroonDeep: '#5C1E2C',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Gaya tersuai minimum untuk corak bingkai warisan & animasi lancar */
+    body {
+      background-color: #FAF7F0;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(197, 155, 67, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(23, 59, 45, 0.08) 0%, transparent 45%);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Corak bingkai halus untuk setiap tema */
+    .frame-pattern-single {
+      background-color: #173B2D;
+      background-image:
+        radial-gradient(rgba(223, 193, 120, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(223, 193, 120, 0.08) 1px, #173B2D 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+
+    .frame-pattern-strip {
+      background-color: #FFFDF8;
+      background-image:
+        linear-gradient(135deg, rgba(197, 155, 67, 0.08) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(197, 155, 67, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(197, 155, 67, 0.08) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(197, 155, 67, 0.08) 25%, #FFFDF8 25%);
+      background-position: 12px 0, 12px 0, 0 0, 0 0;
+      background-size: 24px 24px;
+    }
+
+    .frame-pattern-collage {
+      background-color: #5C1E2C;
+      background-image:
+        radial-gradient(rgba(223, 193, 120, 0.16) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+    }
+
+    /* Animasi denyutan lembut untuk petak aktif */
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(223, 193, 120, 0.9), 0 0 14px rgba(197, 155, 67, 0.35); }
+      50% { box-shadow: 0 0 0 3px rgba(255, 240, 190, 1), 0 0 22px rgba(197, 155, 67, 0.65); }
+    }
+    .slot-active-ring {
+      animation: slotPulse 2s ease-in-out infinite;
+    }
+
+    /* Animasi denyar kamera (shutter flash) */
+    @keyframes shutterFlash {
+      0% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+    .animate-flash {
+      animation: shutterFlash 360ms ease-out forwards;
+    }
+
+    /* Animasi nombor kira detik */
+    @keyframes countdownPop {
+      0% { transform: scale(0.55); opacity: 0; }
+      30% { transform: scale(1.12); opacity: 1; }
+      85% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.75; }
+    }
+    .countdown-pop {
+      animation: countdownPop 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Video cermin untuk kamera hadapan */
+    .mirror-video {
+      transform: scaleX(-1);
+    }
+
+    /* Sembunyikan butang kawalan natif iOS/Android pada elemen video supaya tidak membuka skrin penuh */
+    video::-webkit-media-controls,
+    video::-webkit-media-controls-enclosure,
+    video::-webkit-media-controls-panel,
+    video::-webkit-media-controls-play-button,
+    video::-webkit-media-controls-start-playback-button {
+      display: none !important;
+      -webkit-appearance: none !important;
+    }
+
+    /* Mod fokus fallback untuk iOS apabila Fullscreen API tidak disokong pada dokumen */
+    .app-focus-mode {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 40;
+      overflow-y: auto;
+      background-color: #FAF7F0;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-stone-800 antialiased selection:bg-gold/25">
+  <!-- Bekas Aplikasi Utama (Skrin Penuh dikenakan pada bekas ini, bukan pada elemen video) -->
+  <div id="appRoot" class="min-h-screen w-full flex flex-col items-center px-3 py-3 sm:px-6 sm:py-5 transition-all">
+
+    <!-- Bar Atas: Penjenamaan & Butang Skrin Penuh -->
+    <header class="w-full max-w-2xl flex items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emeraldDeep text-gold-light flex items-center justify-center shadow-sm shrink-0">
+          <!-- Ikon Kamera SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8.25A2.25 2.25 0 015.25 6h2.086a1.5 1.5 0 001.06-.44l.914-.914A1.5 1.5 0 0110.37 4.2h3.26a1.5 1.5 0 011.06.44l.914.914a1.5 1.5 0 001.06.44h2.086A2.25 2.25 0 0121 8.25v9.5A2.25 2.25 0 0118.75 20H5.25A2.25 2.25 0 013 17.75v-9.5z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <p class="text-[11px] uppercase tracking-[0.18em] text-gold-dark font-semibold leading-tight">Ruang Foto Majlis</p>
+          <h1 class="font-serif text-base sm:text-lg font-bold text-emeraldDeep truncate">Tok Mat &amp; Tok Inson</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Butang Bunyi -->
+        <button id="btnToggleSound" type="button" title="Bunyi Kira Detik"
+          class="p-2.5 rounded-xl bg-white/90 border border-gold/30 text-stone-700 hover:bg-champagne/60 active:scale-95 transition shadow-sm"
+          aria-label="Togol Bunyi">
+          <svg id="iconSoundOn" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM22 9l-6 6M16 9l6 6" />
+          </svg>
+        </button>
+
+        <!-- Butang Skrin Penuh (Hanya aktif apabila ditekan pengguna, dikenakan pada keseluruhan aplikasi) -->
+        <button id="btnFullscreen" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 border border-gold/35 text-xs sm:text-sm font-semibold text-emeraldDeep hover:bg-champagne/60 active:scale-95 transition shadow-sm">
+          <svg id="iconFsEnter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+          </svg>
+          <svg id="iconFsExit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+          </svg>
+          <span id="fsLabel">Skrin Penuh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pemilih Bingkai (Kekal kelihatan & boleh ditukar bila-bila masa) -->
+    <nav aria-label="Pilihan Bingkai" class="w-full max-w-2xl mb-3 flex flex-col gap-2">
+      <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-white/85 border border-gold/25 shadow-sm">
+        <button type="button" data-frame="single"
+          class="frame-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="w-4 h-4 rounded border-2 border-current flex items-center justify-center text-[9px] font-bold">1</span>
+          <span>Potret Tunggal</span>
+        </button>
+        <button type="button" data-frame="strip"
+          class="frame-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="w-4 h-4 rounded border-2 border-current flex items-center justify-center text-[9px] font-bold">3</span>
+          <span>Jalur Kenangan</span>
+        </button>
+        <button type="button" data-frame="collage"
+          class="frame-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+          <span class="w-4 h-4 rounded border-2 border-current flex items-center justify-center text-[9px] font-bold">4</span>
+          <span>Kolaj Keluarga</span>
+        </button>
+      </div>
+
+      <!-- Pilihan 3 Corak Bingkai untuk Setiap Mod -->
+      <div aria-label="Pilihan Corak Bingkai" class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-white/75 border border-gold/20 shadow-sm">
+        <button type="button" data-theme="emerald"
+          class="theme-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#173B2D] border border-gold shrink-0"></span>
+          <span class="truncate">Zamrud Emas</span>
+        </button>
+        <button type="button" data-theme="ivory"
+          class="theme-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#FFFDF8] border border-gold shrink-0"></span>
+          <span class="truncate">Gading Klasik</span>
+        </button>
+        <button type="button" data-theme="maroon"
+          class="theme-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold transition">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#5C1E2C] border border-gold shrink-0"></span>
+          <span class="truncate">Delima Warisan</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mesej Status / Pemberitahuan Inline (Menggantikan alert()) -->
+    <div id="toastBanner" role="status" aria-live="polite"
+      class="hidden w-full max-w-2xl mb-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border flex items-center justify-between gap-2 shadow-sm transition-all">
+      <span id="toastText"></span>
+      <button id="toastClose" type="button" class="text-current opacity-70 hover:opacity-100 p-1 rounded-lg" aria-label="Tutup">&times;</button>
+    </div>
+
+    <!-- PENTAS UTAMA BINGKAI (Saiz & kedudukan kekal stabil sepanjang sesi) -->
+    <main class="w-full max-w-2xl flex flex-col items-center flex-1">
+      <section aria-label="Bingkai Foto" class="w-full flex justify-center">
+        <!-- Bekas Bingkai Luaran -->
+        <div id="photoFrame"
+          class="relative w-full rounded-2xl shadow-xl overflow-hidden border-2 border-gold/60 transition-colors duration-300 select-none">
+
+          <!-- Hiasan Kerawang Sudut SVG (Kiri Atas, Kanan Atas, Kiri Bawah, Kanan Bawah) -->
+          <svg class="pointer-events-none absolute top-2 left-2 w-7 h-7 text-gold/80 z-10" viewBox="0 0 32 32" fill="none">
+            <path d="M2 14V4a2 2 0 012-2h10M6 10V6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="pointer-events-none absolute top-2 right-2 w-7 h-7 text-gold/80 z-10" viewBox="0 0 32 32" fill="none">
+            <path d="M30 14V4a2 2 0 00-2-2H18M26 10V6h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="pointer-events-none absolute bottom-2 left-2 w-7 h-7 text-gold/80 z-10" viewBox="0 0 32 32" fill="none">
+            <path d="M2 18v10a2 2 0 002 2h10M6 22v4h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="pointer-events-none absolute bottom-2 right-2 w-7 h-7 text-gold/80 z-10" viewBox="0 0 32 32" fill="none">
+            <path d="M30 18v10a2 2 0 01-2 2H18M26 22v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+
+          <!-- Kandungan Dalaman Bingkai -->
+          <div id="frameInner" class="relative z-0 flex flex-col items-center px-4 py-4 sm:px-6 sm:py-5">
+            <!-- Kepala Bingkai: Tajuk Kekal Kelihatan -->
+            <div class="text-center mb-3">
+              <div class="flex items-center justify-center gap-2 mb-0.5">
+                <span class="h-[1px] w-6 bg-gold/70"></span>
+                <span id="frameSubHeader" class="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold">Kenangan Majlis Keluarga</span>
+                <span class="h-[1px] w-6 bg-gold/70"></span>
+              </div>
+              <h2 id="frameTitle" class="font-serif text-xl sm:text-2xl font-bold tracking-wide">
+                Tok Mat &amp; Tok Inson
+              </h2>
+            </div>
+
+            <!-- Grid Ruang Foto (Slot dijana mengikut bingkai dipilih) -->
+            <div id="slotsContainer" class="w-full"></div>
+
+            <!-- Kaki Bingkai -->
+            <div class="mt-3 text-center">
+              <p id="frameFooter" class="text-[11px] sm:text-xs tracking-[0.14em] uppercase font-medium opacity-90">
+                Potret Warisan • Sentiasa Di Hati
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Penunjuk Kemajuan Petak (Untuk Jalur Kenangan & Kolaj Keluarga) -->
+      <div id="progressBarWrap" class="w-full max-w-md mt-3 flex items-center justify-between text-xs text-stone-600 px-1">
+        <span id="progressText" class="font-medium">Pilih bingkai dan aktifkan kamera</span>
+        <span id="slotCounterBadge" class="px-2.5 py-0.5 rounded-full bg-champagne text-emeraldDeep font-semibold">0 / 1</span>
+      </div>
+
+      <!-- BUTANG KAWALAN DI BAWAH BINGKAI (Melekat di bawah skrin supaya butang "Ambil Gambar" sentiasa kelihatan) -->
+      <section aria-label="Kawalan Kamera"
+        class="sticky bottom-2 z-30 w-full max-w-md mt-3 flex flex-col gap-2.5 p-2.5 rounded-2xl bg-ivory/95 backdrop-blur-md border border-gold/30 shadow-lg mb-4">
+
+        <!-- Pilihan Muat Naik Gambar Dari Galeri Telefon (Di atas butang snap gambar) -->
+        <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
+        <button id="btnUploadGallery" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-champagne/60 border border-gold/40 text-emeraldDeep font-semibold text-xs sm:text-sm shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-gold-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Muat Naik Dari Galeri Telefon</span>
+        </button>
+
+        <!-- Baris Utama: Aktifkan Kamera ATAU Ambil Gambar -->
+        <div class="flex items-center gap-2">
+          <!-- Butang Aktifkan Kamera -->
+          <button id="btnActivateCamera" type="button"
+            class="flex-1 py-3.5 px-5 rounded-2xl bg-emeraldDeep hover:bg-emerald-900 text-white font-semibold text-sm sm:text-base shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Aktifkan Kamera</span>
+          </button>
+
+          <!-- Butang Ambil Gambar (Dipaparkan apabila kamera aktif & masih ada petak) -->
+          <button id="btnCapture" type="button"
+            class="hidden flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-white font-bold text-sm sm:text-base shadow-md hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
+              <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+            </span>
+            <span id="btnCaptureText">Ambil Gambar</span>
+          </button>
+
+          <!-- Butang Muat Turun PNG (Dipaparkan apabila semua petak bingkai penuh) -->
+          <button id="btnDownload" type="button"
+            class="hidden flex-1 py-3.5 px-5 rounded-2xl bg-emeraldDeep hover:bg-emerald-900 text-white font-bold text-sm sm:text-base shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Simpan PNG</span>
+          </button>
+        </div>
+
+        <!-- Baris Sekunder: Tukar Kamera, Kira Detik, Ambil Semula, Mod Demo -->
+        <div class="grid grid-cols-3 gap-2">
+          <!-- Tukar Kamera Depan/Belakang -->
+          <button id="btnSwitchCamera" type="button" disabled
+            class="py-2.5 px-3 rounded-xl bg-white border border-gold/30 text-stone-700 text-xs sm:text-sm font-semibold hover:bg-champagne/50 active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed shadow-sm">
+            <svg class="w-4 h-4 text-gold-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="truncate">Tukar Lensa</span>
+          </button>
+
+          <!-- Pilihan Masa Kira Detik (3s / 5s / Segera) -->
+          <button id="btnTimerCycle" type="button"
+            class="py-2.5 px-3 rounded-xl bg-white border border-gold/30 text-stone-700 text-xs sm:text-sm font-semibold hover:bg-champagne/50 active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4 text-gold-dark shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6" />
+            </svg>
+            <span id="timerLabel" class="truncate">3 Saat</span>
+          </button>
+
+          <!-- Ambil Semula Semua -->
+          <button id="btnResetAll" type="button" disabled
+            class="py-2.5 px-3 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold hover:bg-rose-50 active:scale-95 transition flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-not-allowed shadow-sm">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span class="truncate">Mula Semula</span>
+          </button>
+        </div>
+
+        <!-- Petua Ringkas untuk Tetamu -->
+        <p class="text-[11px] text-center text-stone-500 mt-0.5 leading-relaxed">
+          Tip: Ketik mana-mana petak foto yang sudah diambil jika ingin mengambil semula petak tersebut. Anda juga boleh menukar bingkai pada bila-bila masa tanpa kehilangan gambar.
+        </p>
+
+        <!-- Pilihan Tambahan Mod Simulasi (Ditunjukkan hanya jika kamera tidak tersedia) -->
+        <div id="fallbackDemoBox" class="hidden mt-1 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+          <p class="text-xs text-amber-900 mb-2">Kamera peranti tidak dapat diakses. Anda boleh mencuba aliran bingkai dengan kamera simulasi:</p>
+          <button id="btnStartDemo" type="button"
+            class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition">
+            Guna Kamera Simulasi (Ujian)
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Elemen Video Tunggal (Dipindahkan secara dinamik ke dalam petak aktif)
+       PENTING UNTUK iOS (iPhone & iPad):
+       - playsinline, webkit-playsinline, muted & pointer-events-none menghalang mod "Live Broadcast" skrin penuh natif
+       - Tidak menggunakan display:none pada tempat letak video supaya aliran tidak terhenti ketika dipindahkan -->
+  <div id="videoParking" class="fixed -left-[9999px] top-0 w-1 h-1 opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
+    <video id="liveVideo" muted playsinline="true" webkit-playsinline="true" disablepictureinpicture
+      x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback"
+      class="w-full h-full object-cover object-center block pointer-events-none select-none"></video>
+  </div>
+
+  <!-- Kanvas Tersembunyi untuk Tangkapan & Eksport PNG -->
+  <canvas id="captureCanvas" class="hidden"></canvas>
+  <canvas id="exportCanvas" class="hidden"></canvas>
+  <canvas id="demoCanvas" width="960" height="720" class="hidden"></canvas>
+
+  <!-- Modal Simpan ke Galeri (Mesra iPhone, Android & Laptop) -->
+  <div id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-ivory border-2 border-gold/50 shadow-2xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.18em] text-gold-dark font-semibold">Foto HD Sedia</p>
+          <h3 id="resultModalTitle" class="font-serif text-lg font-bold text-emeraldDeep">Simpan ke Galeri Telefon</h3>
+        </div>
+        <button id="btnCloseResultModal" type="button" aria-label="Tutup"
+          class="w-9 h-9 rounded-xl bg-white border border-gold/30 text-stone-600 hover:bg-champagne/60 flex items-center justify-center text-xl font-bold transition">
+          &times;
+        </button>
+      </div>
+
+      <!-- Pratonton Hasil PNG HD (Boleh tekan & tahan untuk Simpan ke Foto pada iPhone/Android) -->
+      <div class="w-full rounded-xl overflow-hidden border border-gold/40 bg-stone-900/10 flex items-center justify-center">
+        <img id="resultPreviewImg" src="" alt="Hasil Foto HD Tok Mat & Tok Inson"
+          class="w-full max-h-[46vh] object-contain select-auto" />
+      </div>
+
+      <p class="text-xs text-center text-stone-600 bg-champagne/60 border border-gold/25 rounded-xl px-3 py-2 leading-relaxed">
+        <strong>Tip Galeri Telefon:</strong> Tekan butang <strong>Simpan ke Galeri</strong> di bawah (pilih <em>Save Image / Simpan Imej</em>), atau <strong>tekan &amp; tahan</strong> gambar di atas untuk simpan terus ke Galeri.
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <button id="btnNativeShare" type="button"
+          class="hidden w-full py-3 px-4 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white font-bold text-sm shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+          <span>Simpan ke Galeri / Kongsi</span>
+        </button>
+
+        <button id="btnDirectDownload" type="button"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-white font-bold text-sm shadow-md hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Muat Turun Fail PNG HD</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * APLIKASI PRATONTON KAMERA DALAM BINGKAI — TOK MAT & TOK INSON
+     * ============================================================================
+     * Ciri Utama:
+     * 1. Video langsung dipaparkan terus dalam ruang foto bingkai (playsinline + muted).
+     * 2. Kira detik di tengah ruang foto aktif; saiz & kedudukan bingkai kekal stabil.
+     * 3. Jalur Kenangan (3 petak) & Kolaj Keluarga (4 petak): tangkapan menggantikan
+     *    video di petak semasa dan memindahkan pratonton ke petak seterusnya.
+     * 4. Pemotongan & nisbah aspek (4:3 setiap petak) adalah 100% sepadan antara
+     *    pratonton CSS object-cover dan lukisan Canvas untuk fail PNG.
+     * 5. Penukaran bingkai menggunakan semula foto yang sudah diambil secara automatik.
+     * 6. Skrin Penuh hanya diaktifkan atas permintaan pengguna pada bekas aplikasi.
+     */
+
+    (function () {
+      'use strict';
+
+      // --------------------------------------------------------------------------
+      // 1. KONFIGURASI BINGKAI & 3 CORAK TEMA (Diselaraskan antara UI HTML & Eksport PNG HD)
+      // --------------------------------------------------------------------------
+      const FRAME_THEMES = {
+        emerald: {
+          id: 'emerald',
+          name: 'Zamrud Emas',
+          patternClass: 'frame-pattern-single',
+          titleColor: 'text-champagne',
+          subColor: 'text-gold-light',
+          footerColor: 'text-champagne/90',
+          exportBg: '#173B2D',
+          exportAccent: '#DFC178',
+          exportText: '#F2E8D5',
+          exportSub: '#DFC178',
+          exportDotColor: 'rgba(223, 193, 120, 0.11)',
+        },
+        ivory: {
+          id: 'ivory',
+          name: 'Gading Klasik',
+          patternClass: 'frame-pattern-strip',
+          titleColor: 'text-emeraldDeep',
+          subColor: 'text-gold-dark',
+          footerColor: 'text-emeraldDeep/85',
+          exportBg: '#FFFDF8',
+          exportAccent: '#C59B43',
+          exportText: '#173B2D',
+          exportSub: '#967227',
+          exportDotColor: 'rgba(197, 155, 67, 0.11)',
+        },
+        maroon: {
+          id: 'maroon',
+          name: 'Delima Warisan',
+          patternClass: 'frame-pattern-collage',
+          titleColor: 'text-champagne',
+          subColor: 'text-gold-light',
+          footerColor: 'text-champagne/90',
+          exportBg: '#5C1E2C',
+          exportAccent: '#DFC178',
+          exportText: '#F2E8D5',
+          exportSub: '#DFC178',
+          exportDotColor: 'rgba(223, 193, 120, 0.12)',
+        },
+      };
+
+      const FRAMES = {
+        single: {
+          id: 'single',
+          name: 'Potret Tunggal',
+          slotCount: 1,
+          slotAspect: 4 / 3, // Nisbah aspek tepat 4:3
+          maxWidthClass: 'max-w-[460px]',
+          gridClass: 'grid grid-cols-1 gap-3',
+          footerText: 'Potret Warisan • Kenangan Terindah',
+          // Parameter eksport PNG HD
+          exportWidth: 2400,
+          cols: 1,
+          rows: 1,
+        },
+        strip: {
+          id: 'strip',
+          name: 'Jalur Kenangan',
+          slotCount: 3,
+          slotAspect: 4 / 3,
+          maxWidthClass: 'max-w-[320px] sm:max-w-[340px]',
+          gridClass: 'grid grid-cols-1 gap-2.5',
+          footerText: 'Jalur Kenangan • Majlis Keluarga',
+          // Parameter eksport PNG HD
+          exportWidth: 1800,
+          cols: 1,
+          rows: 3,
+        },
+        collage: {
+          id: 'collage',
+          name: 'Kolaj Keluarga',
+          slotCount: 4,
+          slotAspect: 4 / 3,
+          maxWidthClass: 'max-w-[520px]',
+          gridClass: 'grid grid-cols-2 gap-2.5 sm:gap-3',
+          footerText: 'Kolaj Keluarga • Sentiasa Bersama',
+          // Parameter eksport PNG HD
+          exportWidth: 2400,
+          cols: 2,
+          rows: 2,
+        }
+      };
+
+      // --------------------------------------------------------------------------
+      // 2. KEADAAN APLIKASI (STATE)
+      // --------------------------------------------------------------------------
+      const state = {
+        currentFrameId: 'single',
+        currentThemeId: 'emerald', // 3 pilihan corak: 'emerald', 'ivory', 'maroon'
+        cameraActive: false,
+        isDemoMode: false,
+        facingMode: 'user', // 'user' (hadapan, dicermin) atau 'environment' (belakang)
+        mediaStream: null,
+        demoAnimId: null,
+        // Array gambar yang sudah diambil (indeks 0..3). Kekal apabila bertukar bingkai!
+        // Setiap item: { dataUrl: string, width: number, height: number }
+        capturedPhotos: [],
+        activeSlotIndex: 0, // Petak semasa untuk pratonton video langsung
+        isCountingDown: false,
+        countdownSeconds: 3, // Pilihan: 3, 5, 0 (Segera)
+        soundEnabled: true,
+        isAppFocusMode: false,
+        latestExport: {
+          blobUrl: null,
+          file: null,
+          fileName: '',
+        },
+      };
+
+      // --------------------------------------------------------------------------
+      // 3. RUJUKAN ELEMEN DOM
+      // --------------------------------------------------------------------------
+      const el = {
+        appRoot: document.getElementById('appRoot'),
+        photoFrame: document.getElementById('photoFrame'),
+        frameTitle: document.getElementById('frameTitle'),
+        frameSubHeader: document.getElementById('frameSubHeader'),
+        frameFooter: document.getElementById('frameFooter'),
+        slotsContainer: document.getElementById('slotsContainer'),
+        progressText: document.getElementById('progressText'),
+        slotCounterBadge: document.getElementById('slotCounterBadge'),
+        liveVideo: document.getElementById('liveVideo'),
+        videoParking: document.getElementById('videoParking'),
+        captureCanvas: document.getElementById('captureCanvas'),
+        exportCanvas: document.getElementById('exportCanvas'),
+        demoCanvas: document.getElementById('demoCanvas'),
+        btnActivateCamera: document.getElementById('btnActivateCamera'),
+        btnCapture: document.getElementById('btnCapture'),
+        btnCaptureText: document.getElementById('btnCaptureText'),
+        btnDownload: document.getElementById('btnDownload'),
+        btnSwitchCamera: document.getElementById('btnSwitchCamera'),
+        btnTimerCycle: document.getElementById('btnTimerCycle'),
+        timerLabel: document.getElementById('timerLabel'),
+        btnResetAll: document.getElementById('btnResetAll'),
+        btnFullscreen: document.getElementById('btnFullscreen'),
+        fsLabel: document.getElementById('fsLabel'),
+        iconFsEnter: document.getElementById('iconFsEnter'),
+        iconFsExit: document.getElementById('iconFsExit'),
+        btnToggleSound: document.getElementById('btnToggleSound'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+        toastBanner: document.getElementById('toastBanner'),
+        toastText: document.getElementById('toastText'),
+        toastClose: document.getElementById('toastClose'),
+        fallbackDemoBox: document.getElementById('fallbackDemoBox'),
+        btnStartDemo: document.getElementById('btnStartDemo'),
+        btnUploadGallery: document.getElementById('btnUploadGallery'),
+        galleryInput: document.getElementById('galleryInput'),
+        resultModal: document.getElementById('resultModal'),
+        resultPreviewImg: document.getElementById('resultPreviewImg'),
+        btnCloseResultModal: document.getElementById('btnCloseResultModal'),
+        btnNativeShare: document.getElementById('btnNativeShare'),
+        btnDirectDownload: document.getElementById('btnDirectDownload'),
+        frameTabs: document.querySelectorAll('.frame-tab'),
+        themeTabs: document.querySelectorAll('.theme-tab'),
+      };
+
+      // --------------------------------------------------------------------------
+      // 4. UTILITI BUNYI RINGAN (WEB AUDIO API — TIADA FAIL LUARAN)
+      // --------------------------------------------------------------------------
+      let audioCtx = null;
+
+      function playTone(freq, durationMs, type = 'sine', volume = 0.12) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + durationMs / 1000);
+        } catch (err) {
+          // Abaikan ralat audio jika disekat oleh pelayar
+        }
+      }
+
+      function playShutterSound() {
+        playTone(980, 70, 'triangle', 0.16);
+        setTimeout(() => playTone(620, 90, 'sine', 0.12), 55);
+      }
+
+      // --------------------------------------------------------------------------
+      // 5. PEMBERITAHUAN INLINE (MENGGANTIKAN alert())
+      // --------------------------------------------------------------------------
+      let toastTimeout = null;
+
+      function showToast(message, variant = 'info') {
+        const styles = {
+          info: 'bg-white border-gold/40 text-emeraldDeep',
+          success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+          error: 'bg-rose-50 border-rose-300 text-rose-900',
+        };
+        el.toastBanner.className = `w-full max-w-2xl mb-3 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium border flex items-center justify-between gap-2 shadow-sm transition-all ${styles[variant] || styles.info}`;
+        el.toastText.textContent = message;
+        el.toastBanner.classList.remove('hidden');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          el.toastBanner.classList.add('hidden');
+        }, 4800);
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. PENGIRAAN PEMOTONGAN TEPAT (SEPADAN 100% DENGAN CSS object-cover)
+      // --------------------------------------------------------------------------
+      /**
+       * Mengira koordinat sumber (sx, sy, sWidth, sHeight) untuk memotong gambar/video
+       * di tengah-tengah supaya sepadan sepenuhnya dengan nisbah aspek petak sasaran.
+       */
+      function computeCoverCrop(srcW, srcH, targetAspect) {
+        const srcAspect = srcW / srcH;
+        let sx = 0, sy = 0, sw = srcW, sh = srcH;
+
+        if (srcAspect > targetAspect) {
+          // Sumber lebih lebar daripada petak -> potong kiri & kanan sama rata
+          sw = srcH * targetAspect;
+          sx = (srcW - sw) / 2;
+        } else if (srcAspect < targetAspect) {
+          // Sumber lebih tinggi daripada petak -> potong atas & bawah sama rata
+          sh = srcW / targetAspect;
+          sy = (srcH - sh) / 2;
+        }
+        return { sx, sy, sw, sh };
+      }
+
+      // --------------------------------------------------------------------------
+      // 7. LOGIK PETAK AKTIF & SUSUN ATUR BINGKAI
+      // --------------------------------------------------------------------------
+      function getCurrentFrame() {
+        return FRAMES[state.currentFrameId];
+      }
+
+      function getCurrentTheme() {
+        return FRAME_THEMES[state.currentThemeId] || FRAME_THEMES.emerald;
+      }
+
+      function findNextEmptySlot(frame) {
+        for (let i = 0; i < frame.slotCount; i++) {
+          if (!state.capturedPhotos[i]) return i;
+        }
+        return -1;
+      }
+
+      function countFilledInCurrentFrame(frame) {
+        let count = 0;
+        for (let i = 0; i < frame.slotCount; i++) {
+          if (state.capturedPhotos[i]) count++;
+        }
+        return count;
+      }
+
+      /**
+       * Memaparkan semula bingkai, tema corak, semua petak foto, pratonton kamera
+       * dalam petak aktif, serta mengemas kini status butang kawalan.
+       */
+      function renderFrame() {
+        const frame = getCurrentFrame();
+        const theme = getCurrentTheme();
+
+        // 1. Kemas kini gaya aktif pada tab mod bingkai
+        el.frameTabs.forEach((tab) => {
+          const isActive = tab.dataset.frame === frame.id;
+          tab.className = isActive
+            ? 'frame-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold bg-emeraldDeep text-champagne shadow-sm transition'
+            : 'frame-tab flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:bg-champagne/50 transition';
+        });
+
+        // 2. Kemas kini gaya aktif pada tab 3 corak bingkai
+        el.themeTabs.forEach((tab) => {
+          const isActive = tab.dataset.theme === theme.id;
+          tab.className = isActive
+            ? 'theme-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold bg-gold/20 text-emeraldDeep border border-gold/60 shadow-sm transition'
+            : 'theme-tab flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-semibold text-stone-600 hover:bg-champagne/40 border border-transparent transition';
+        });
+
+        // 3. Kemas kini rupa & saiz bekas bingkai (kekal stabil)
+        el.photoFrame.className = `relative w-full ${frame.maxWidthClass} rounded-2xl shadow-xl overflow-hidden border-2 border-gold/60 transition-colors duration-300 select-none ${theme.patternClass}`;
+        el.frameTitle.className = `font-serif text-xl sm:text-2xl font-bold tracking-wide ${theme.titleColor}`;
+        el.frameSubHeader.className = `text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-semibold ${theme.subColor}`;
+        el.frameFooter.className = `text-[11px] sm:text-xs tracking-[0.14em] uppercase font-medium opacity-90 ${theme.footerColor}`;
+        el.frameFooter.textContent = frame.footerText;
+
+        // 4. Pastikan petak aktif sah untuk bingkai semasa
+        if (state.activeSlotIndex >= frame.slotCount) {
+          state.activeSlotIndex = findNextEmptySlot(frame);
+        }
+
+        // Alihkan elemen video sementara ke videoParking sebelum membina semula petak
+        if (el.liveVideo.parentElement !== el.videoParking) {
+          el.videoParking.appendChild(el.liveVideo);
+        }
+
+        // 5. Bina petak ruang foto (nisbah aspek 4:3 tepat)
+        el.slotsContainer.className = `w-full ${frame.gridClass}`;
+        el.slotsContainer.innerHTML = '';
+
+        for (let i = 0; i < frame.slotCount; i++) {
+          const photo = state.capturedPhotos[i];
+          const isTargetSlot = i === state.activeSlotIndex;
+          const showLiveInSlot = state.cameraActive && isTargetSlot && !photo;
+
+          const slotEl = document.createElement('div');
+          slotEl.dataset.slotIndex = String(i);
+          slotEl.className = [
+            'relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-stone-900/85 border-2 transition-all',
+            showLiveInSlot ? 'border-gold slot-active-ring' : 'border-gold/45',
+            photo ? 'cursor-pointer group' : ''
+          ].join(' ');
+
+          if (photo) {
+            // Paparkan foto yang sudah diambil (kekal kelihatan)
+            const img = document.createElement('img');
+            img.src = photo.dataUrl;
+            img.alt = `Foto Kenangan ${i + 1}`;
+            img.className = 'w-full h-full object-cover object-center block';
+            slotEl.appendChild(img);
+
+            // Lapisan kecil nombor petak & petunjuk ambil semula
+            const badge = document.createElement('div');
+            badge.className = 'absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] font-semibold backdrop-blur-sm';
+            badge.textContent = `#${i + 1}`;
+            slotEl.appendChild(badge);
+
+            const retakeOverlay = document.createElement('div');
+            retakeOverlay.className = 'absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 active:opacity-100 transition flex items-center justify-center';
+            retakeOverlay.innerHTML = '<span class="px-3 py-1.5 rounded-xl bg-white/95 text-emeraldDeep text-xs font-bold shadow">Ambil Semula</span>';
+            slotEl.appendChild(retakeOverlay);
+
+            // Ketik foto untuk mengambil semula petak tersebut sahaja
+            slotEl.addEventListener('click', () => {
+              if (state.isCountingDown) return;
+              state.capturedPhotos[i] = null;
+              state.activeSlotIndex = i;
+              renderFrame();
+              if (state.cameraActive) {
+                ensureCameraPlaying();
+              }
+              showToast(`Petak #${i + 1} sedia untuk diambil semula.`, 'info');
+            });
+          } else if (showLiveInSlot) {
+            // Masukkan pratonton video langsung terus ke dalam petak aktif
+            el.liveVideo.classList.toggle('mirror-video', state.facingMode === 'user' && !state.isDemoMode);
+            slotEl.appendChild(el.liveVideo);
+
+            // Lencana "LANGSUNG" kecil di sudut
+            const liveBadge = document.createElement('div');
+            liveBadge.className = 'pointer-events-none absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emeraldDeep/80 text-champagne text-[10px] font-semibold flex items-center gap-1.5 backdrop-blur-sm';
+            liveBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Petak #${i + 1}</span>`;
+            slotEl.appendChild(liveBadge);
+
+            // Lapisan kira detik (sentiasa di tengah ruang foto aktif)
+            const countdownOverlay = document.createElement('div');
+            countdownOverlay.id = 'activeCountdownOverlay';
+            countdownOverlay.className = 'pointer-events-none hidden absolute inset-0 flex items-center justify-center bg-black/25 z-20';
+            countdownOverlay.innerHTML = '<span id="countdownNumber" class="font-serif text-6xl sm:text-7xl font-bold text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]"></span>';
+            slotEl.appendChild(countdownOverlay);
+
+            // Lapisan denyar kamera (shutter flash)
+            const flashOverlay = document.createElement('div');
+            flashOverlay.id = 'activeFlashOverlay';
+            flashOverlay.className = 'pointer-events-none hidden absolute inset-0 bg-white z-30';
+            slotEl.appendChild(flashOverlay);
+          } else {
+            // Petak kosong menunggu giliran atau menunggu kamera diaktifkan
+            const placeholder = document.createElement('div');
+            placeholder.className = 'w-full h-full flex flex-col items-center justify-center text-center p-3 bg-stone-900/75 text-champagne/80';
+            placeholder.innerHTML = `
+              <div class="w-9 h-9 rounded-full border border-gold/50 flex items-center justify-center mb-1.5 text-gold-light text-xs font-bold">${i + 1}</div>
+              <p class="text-[11px] sm:text-xs font-medium leading-snug">${
+                state.cameraActive ? 'Menunggu giliran' : 'Ruang Foto ' + (i + 1)
+              }</p>
+            `;
+            slotEl.appendChild(placeholder);
+          }
+
+          el.slotsContainer.appendChild(slotEl);
+        }
+
+        // 6. Kemas kini penunjuk kemajuan & butang kawalan di bawah bingkai
+        const filledCount = countFilledInCurrentFrame(frame);
+        const allFilled = filledCount >= frame.slotCount;
+
+        el.slotCounterBadge.textContent = `${filledCount} / ${frame.slotCount}`;
+
+        if (allFilled) {
+          el.progressText.textContent = `Semua ${frame.slotCount} foto lengkap! Sedia untuk dimuat turun.`;
+        } else if (state.cameraActive) {
+          el.progressText.textContent = `Kamera aktif pada petak #${state.activeSlotIndex + 1} daripada ${frame.slotCount}`;
+        } else if (filledCount > 0) {
+          el.progressText.textContent = `${filledCount} foto disimpan. Aktifkan kamera atau muat naik baki foto.`;
+        } else {
+          el.progressText.textContent = 'Pilih bingkai & corak, kemudian aktifkan kamera atau muat naik foto.';
+        }
+
+        // Paparan butang utama
+        el.btnActivateCamera.classList.toggle('hidden', state.cameraActive || allFilled);
+        el.btnCapture.classList.toggle('hidden', !state.cameraActive || allFilled);
+        el.btnDownload.classList.toggle('hidden', !allFilled);
+
+        if (state.cameraActive && !allFilled) {
+          el.btnCaptureText.textContent = frame.slotCount > 1
+            ? `Ambil Gambar (${filledCount + 1}/${frame.slotCount})`
+            : 'Ambil Gambar';
+        }
+
+        el.btnSwitchCamera.disabled = !state.cameraActive || state.isDemoMode || state.isCountingDown;
+        el.btnResetAll.disabled = (filledCount === 0 && state.capturedPhotos.filter(Boolean).length === 0) || state.isCountingDown;
+
+        // Pastikan main balik video terus berjalan selepas dipindahkan ke dalam petak DOM
+        if (state.cameraActive && state.activeSlotIndex !== -1 && !allFilled) {
+          ensureCameraPlaying();
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 8. KAWALAN KAMERA (MESRA iOS / ANDROID / LAPTOP, TIADA SKRIN PENUH VIDEO)
+      // --------------------------------------------------------------------------
+      function stopCurrentStream() {
+        if (state.demoAnimId) {
+          cancelAnimationFrame(state.demoAnimId);
+          state.demoAnimId = null;
+        }
+        if (state.mediaStream) {
+          state.mediaStream.getTracks().forEach((track) => track.stop());
+          state.mediaStream = null;
+        }
+        el.liveVideo.srcObject = null;
+      }
+
+      async function ensureCameraPlaying() {
+        if (!state.cameraActive || state.activeSlotIndex === -1) return;
+        if (!el.liveVideo.srcObject || el.liveVideo.parentElement === el.videoParking) return;
+
+        // Semak sama ada aliran kamera telah dihentikan oleh sistem (contoh: selepas keluar skrin penuh)
+        if (!state.isDemoMode && state.mediaStream) {
+          const liveTracks = state.mediaStream.getVideoTracks().filter((t) => t.readyState === 'live');
+          if (liveTracks.length === 0) {
+            await activateCamera(state.facingMode, true);
+            return;
+          }
+        }
+
+        try {
+          el.liveVideo.muted = true;
+          el.liveVideo.defaultMuted = true;
+          el.liveVideo.playsInline = true;
+          el.liveVideo.controls = false;
+          el.liveVideo.removeAttribute('controls');
+          el.liveVideo.setAttribute('playsinline', 'true');
+          el.liveVideo.setAttribute('webkit-playsinline', 'true');
+
+          if (el.liveVideo.paused) {
+            await el.liveVideo.play();
+          }
+        } catch (err) {
+          // Abaikan ralat autoplay sementara
+        }
+      }
+
+      async function activateCamera(facingMode = 'user', isSilentReconnect = false) {
+        if (state.isCountingDown) return;
+
+        try {
+          stopCurrentStream();
+          state.isDemoMode = false;
+          state.facingMode = facingMode;
+
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error('Pelayar ini tidak menyokong akses kamera (getUserMedia).');
+          }
+
+          // Minta resolusi HD (4:3) dengan fallback fleksibel
+          const constraints = {
+            audio: false,
+            video: {
+              facingMode: { ideal: facingMode },
+              width: { ideal: 1920 },
+              height: { ideal: 1440 },
+              aspectRatio: { ideal: 4 / 3 },
+            }
+          };
+
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (primaryErr) {
+            // Fallback jika kekangan HD terlalu ketat pada peranti tertentu
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { facingMode }
+            });
+          }
+
+          state.mediaStream = stream;
+          state.cameraActive = true;
+          el.fallbackDemoBox.classList.add('hidden');
+
+          // Tentukan petak kosong seterusnya
+          const frame = getCurrentFrame();
+          const nextEmpty = findNextEmptySlot(frame);
+          state.activeSlotIndex = nextEmpty === -1 ? 0 : nextEmpty;
+
+          // 1. Pasang elemen video ke dalam petak bingkai DAHULU sebelum menyambung aliran
+          // supaya pelayar mudah alih (iOS/Android) tidak melancarkan pemain skrin penuh
+          renderFrame();
+
+          // 2. Tetapkan semua atribut inline & senyap SEBELUM menyambung srcObject dan play()
+          el.liveVideo.muted = true;
+          el.liveVideo.defaultMuted = true;
+          el.liveVideo.playsInline = true;
+          el.liveVideo.controls = false;
+          el.liveVideo.removeAttribute('controls');
+          el.liveVideo.setAttribute('playsinline', 'true');
+          el.liveVideo.setAttribute('webkit-playsinline', 'true');
+          el.liveVideo.srcObject = stream;
+
+          await el.liveVideo.play();
+
+          if (!isSilentReconnect) {
+            showToast('Kamera aktif di dalam bingkai! Tekan "Ambil Gambar" bila sedia.', 'success');
+          }
+        } catch (err) {
+          state.cameraActive = false;
+          renderFrame();
+          el.fallbackDemoBox.classList.remove('hidden');
+          showToast('Tidak dapat mengakses kamera. Sila benarkan kebenaran kamera atau gunakan galeri/mod ujian.', 'error');
+        }
+      }
+
+      // Mod Kamera Simulasi (untuk ujian jika peranti tiada kamera)
+      async function startDemoCamera() {
+        stopCurrentStream();
+        state.isDemoMode = true;
+        state.cameraActive = true;
+        el.fallbackDemoBox.classList.add('hidden');
+
+        const ctx = el.demoCanvas.getContext('2d');
+        const w = el.demoCanvas.width;
+        const h = el.demoCanvas.height;
+        let t = 0;
+
+        function drawDemoFrame() {
+          t += 0.025;
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#1f4e3d');
+          grad.addColorStop(1, '#5c1e2c');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Bulatan bokeh lembut
+          for (let i = 0; i < 6; i++) {
+            const x = w * (0.2 + 0.14 * i) + Math.sin(t + i) * 35;
+            const y = h * 0.45 + Math.cos(t * 0.8 + i * 1.3) * 45;
+            ctx.beginPath();
+            ctx.arc(x, y, 48 + (i % 3) * 18, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(223, 193, 120, 0.16)';
+            ctx.fill();
+          }
+
+          // Siluet potret di tengah
+          ctx.fillStyle = 'rgba(250, 247, 240, 0.9)';
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.38, 72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(w / 2, h * 0.72, 130, 95, 0, Math.PI, 0, false);
+          ctx.fill();
+
+          ctx.fillStyle = '#DFC178';
+          ctx.font = 'bold 34px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Kamera Simulasi — Tok Mat & Tok Inson', w / 2, h - 42);
+
+          state.demoAnimId = requestAnimationFrame(drawDemoFrame);
+        }
+
+        drawDemoFrame();
+
+        const demoStream = el.demoCanvas.captureStream(30);
+        state.mediaStream = demoStream;
+        const frame = getCurrentFrame();
+        const nextEmpty = findNextEmptySlot(frame);
+        state.activeSlotIndex = nextEmpty === -1 ? 0 : nextEmpty;
+
+        renderFrame();
+
+        el.liveVideo.muted = true;
+        el.liveVideo.defaultMuted = true;
+        el.liveVideo.playsInline = true;
+        el.liveVideo.controls = false;
+        el.liveVideo.setAttribute('playsinline', 'true');
+        el.liveVideo.setAttribute('webkit-playsinline', 'true');
+        el.liveVideo.srcObject = demoStream;
+
+        await el.liveVideo.play().catch(() => {});
+        showToast('Kamera simulasi aktif di dalam bingkai.', 'info');
+      }
+
+      // --------------------------------------------------------------------------
+      // 9. KIRA DETIK & TANGKAPAN FOTO HD (SEPADAN DENGAN PRATONTON)
+      // --------------------------------------------------------------------------
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function startCountdownAndCapture() {
+        if (!state.cameraActive || state.isCountingDown || state.activeSlotIndex === -1) return;
+
+        // Pastikan aliran video sudah bersedia
+        if (!el.liveVideo.videoWidth || !el.liveVideo.videoHeight) {
+          showToast('Menunggu paparan kamera sedia...', 'info');
+          return;
+        }
+
+        state.isCountingDown = true;
+        el.btnCapture.disabled = true;
+        el.btnSwitchCamera.disabled = true;
+        el.btnResetAll.disabled = true;
+
+        try {
+          const countdownOverlay = document.getElementById('activeCountdownOverlay');
+          const countdownNumber = document.getElementById('countdownNumber');
+
+          // Kira detik tepat di tengah ruang foto aktif
+          if (state.countdownSeconds > 0 && countdownOverlay && countdownNumber) {
+            countdownOverlay.classList.remove('hidden');
+            for (let sec = state.countdownSeconds; sec >= 1; sec--) {
+              countdownNumber.textContent = String(sec);
+              countdownNumber.classList.remove('countdown-pop');
+              void countdownNumber.offsetWidth; // Paksa animasi bermula semula
+              countdownNumber.classList.add('countdown-pop');
+              playTone(660, 120, 'sine', 0.12);
+              await sleep(950);
+            }
+            countdownOverlay.classList.add('hidden');
+          }
+
+          // Kesan denyar & bunyi pengatup
+          const flashOverlay = document.getElementById('activeFlashOverlay');
+          if (flashOverlay) {
+            flashOverlay.classList.remove('hidden');
+            flashOverlay.classList.add('animate-flash');
+          }
+          playShutterSound();
+
+          // Tangkap gambar HD (1920x1440) dengan nisbah aspek 4:3 tepat
+          const targetW = 1920;
+          const targetH = 1440;
+          const frame = getCurrentFrame();
+          const canvas = el.captureCanvas;
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          const srcW = el.liveVideo.videoWidth;
+          const srcH = el.liveVideo.videoHeight;
+          const { sx, sy, sw, sh } = computeCoverCrop(srcW, srcH, frame.slotAspect);
+
+          ctx.save();
+          if (state.facingMode === 'user' && !state.isDemoMode) {
+            // Cerminkan secara mendatar supaya sepadan 100% dengan pratonton kamera hadapan
+            ctx.translate(targetW, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(el.liveVideo, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          ctx.restore();
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+
+          // Simpan foto pada petak semasa & pindahkan pratonton ke petak kosong seterusnya
+          const capturedIndex = state.activeSlotIndex;
+          state.capturedPhotos[capturedIndex] = { dataUrl, width: targetW, height: targetH };
+
+          await sleep(220);
+
+          const nextEmpty = findNextEmptySlot(frame);
+          state.activeSlotIndex = nextEmpty;
+
+          state.isCountingDown = false;
+          el.btnCapture.disabled = false;
+          renderFrame();
+
+          if (nextEmpty === -1) {
+            showToast(`Tahniah! Semua foto untuk ${frame.name} telah lengkap. Tekan "Simpan PNG" untuk memuat turun.`, 'success');
+          } else {
+            showToast(`Foto #${capturedIndex + 1} berjaya dirakam! Sedia untuk petak #${nextEmpty + 1}.`, 'info');
+          }
+        } catch (err) {
+          state.isCountingDown = false;
+          el.btnCapture.disabled = false;
+          renderFrame();
+          showToast('Gagal menangkap gambar. Sila cuba lagi.', 'error');
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 10. MUAT NAIK GAMBAR DARI GALERI TELEFON (DIPROSES KE HD 4:3)
+      // --------------------------------------------------------------------------
+      function readFileAsImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleGalleryUpload(fileList) {
+        const frame = getCurrentFrame();
+        const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+        if (files.length === 0) {
+          showToast('Sila pilih fail gambar yang sah.', 'error');
+          return;
+        }
+
+        const targetW = 1920;
+        const targetH = 1440;
+        const canvas = el.captureCanvas;
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        let uploadedCount = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          let targetSlot = findNextEmptySlot(frame);
+          if (targetSlot === -1) {
+            // Jika semua petak sudah penuh, ganti bermula dari petak pertama mengikut urutan
+            if (i < frame.slotCount) {
+              targetSlot = i;
+            } else {
+              break;
+            }
+          }
+
+          try {
+            const img = await readFileAsImage(files[i]);
+            const { sx, sy, sw, sh } = computeCoverCrop(img.naturalWidth, img.naturalHeight, frame.slotAspect);
+            ctx.clearRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+            state.capturedPhotos[targetSlot] = {
+              dataUrl: canvas.toDataURL('image/jpeg', 0.96),
+              width: targetW,
+              height: targetH,
+            };
+            uploadedCount++;
+          } catch (err) {
+            // Langkau fail yang rosak
+          }
+        }
+
+        state.activeSlotIndex = findNextEmptySlot(frame);
+        renderFrame();
+
+        if (uploadedCount > 0) {
+          showToast(`${uploadedCount} gambar HD dari galeri berjaya dimasukkan ke dalam bingkai.`, 'success');
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 11. EKSPORT FAIL PNG HD (NISBAH ASPEK & CORAK SEPADAN DENGAN PRATONTON)
+      // --------------------------------------------------------------------------
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function canvasToBlob(canvas, type = 'image/png') {
+        return new Promise((resolve, reject) => {
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              if (blob) resolve(blob);
+              else reject(new Error('Gagal menjana fail imej.'));
+            }, type);
+          } else {
+            // Fallback jika pelayar lama tidak menyokong toBlob
+            try {
+              const dataUrl = canvas.toDataURL(type);
+              const byteString = atob(dataUrl.split(',')[1]);
+              const ab = new ArrayBuffer(byteString.length);
+              const ia = new Uint8Array(ab);
+              for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+              }
+              resolve(new Blob([ab], { type }));
+            } catch (err) {
+              reject(err);
+            }
+          }
+        });
+      }
+
+      function canShareFiles(file) {
+        try {
+          return Boolean(
+            file &&
+            typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files: [file] })
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function triggerNativeShare() {
+        const { file } = state.latestExport;
+        if (!canShareFiles(file)) return false;
+
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Kenangan Tok Mat & Tok Inson',
+            text: 'Foto Kenangan Majlis Keluarga Tok Mat & Tok Inson',
+          });
+          showToast('Pilihan simpan/kongsi dibuka! Pilih "Save Image / Simpan Imej" untuk masuk ke Galeri.', 'success');
+          return true;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return true; // Pengguna menutup helaian kongsi secara sengaja
+          }
+          return false;
+        }
+      }
+
+      function triggerBlobDownload() {
+        const { blobUrl, fileName } = state.latestExport;
+        if (!blobUrl) return;
+
+        const link = document.createElement('a');
+        link.download = fileName || 'TokMat-TokInson-HD.png';
+        link.href = blobUrl;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Fail PNG HD sedang dimuat turun. Jika tidak masuk ke Galeri, tekan & tahan gambar untuk simpan.', 'success');
+      }
+
+      function closeResultModal() {
+        el.resultModal.classList.add('hidden');
+      }
+
+      async function exportFrameAsPNG() {
+        const frame = getCurrentFrame();
+        const theme = getCurrentTheme();
+
+        if (countFilledInCurrentFrame(frame) < frame.slotCount) {
+          showToast('Sila lengkapkan semua ruang foto terlebih dahulu.', 'error');
+          return;
+        }
+
+        el.btnDownload.disabled = true;
+
+        try {
+          const W = frame.exportWidth;
+          const padX = Math.round(W * 0.065);
+          const headerH = Math.round(W * 0.14);
+          const footerH = Math.round(W * 0.085);
+          const gap = Math.round(W * 0.025);
+
+          const slotW = Math.round((W - padX * 2 - gap * (frame.cols - 1)) / frame.cols);
+          const slotH = Math.round(slotW / frame.slotAspect);
+          const H = headerH + frame.rows * slotH + (frame.rows - 1) * gap + footerH;
+
+          const canvas = el.exportCanvas;
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          // 1. Latar belakang & corak titik halus mengikut corak dipilih
+          ctx.fillStyle = theme.exportBg;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.fillStyle = theme.exportDotColor;
+          const dotSpacing = Math.round(W * 0.028);
+          const dotRadius = Math.max(2, Math.round(W * 0.0022));
+          for (let y = dotSpacing; y < H; y += dotSpacing) {
+            for (let x = dotSpacing; x < W; x += dotSpacing) {
+              ctx.beginPath();
+              ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // 2. Bingkai garisan emas & hiasan sudut
+          const inset = Math.round(W * 0.022);
+          ctx.strokeStyle = theme.exportAccent;
+          ctx.lineWidth = Math.max(4, Math.round(W * 0.003));
+          drawRoundedRectPath(ctx, inset, inset, W - inset * 2, H - inset * 2, Math.round(W * 0.02));
+          ctx.stroke();
+
+          // 3. Tajuk kepala bingkai
+          ctx.textAlign = 'center';
+          ctx.fillStyle = theme.exportSub;
+          ctx.font = `600 ${Math.round(W * 0.019)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('KENANGAN MAJLIS KELUARGA', W / 2, Math.round(headerH * 0.42));
+
+          ctx.fillStyle = theme.exportText;
+          ctx.font = `700 ${Math.round(W * 0.044)}px "Playfair Display", Georgia, serif`;
+          ctx.fillText('Tok Mat & Tok Inson', W / 2, Math.round(headerH * 0.78));
+
+          // 4. Lukis setiap foto HD ke dalam petak 4:3 tepat
+          const radius = Math.round(W * 0.016);
+          for (let i = 0; i < frame.slotCount; i++) {
+            const col = i % frame.cols;
+            const row = Math.floor(i / frame.cols);
+            const x = padX + col * (slotW + gap);
+            const y = headerH + row * (slotH + gap);
+
+            const photo = state.capturedPhotos[i];
+            const img = await loadImage(photo.dataUrl);
+            const { sx, sy, sw, sh } = computeCoverCrop(img.naturalWidth, img.naturalHeight, frame.slotAspect);
+
+            ctx.save();
+            drawRoundedRectPath(ctx, x, y, slotW, slotH, radius);
+            ctx.clip();
+            ctx.drawImage(img, sx, sy, sw, sh, x, y, slotW, slotH);
+            ctx.restore();
+
+            ctx.strokeStyle = theme.exportAccent;
+            ctx.lineWidth = Math.max(3, Math.round(W * 0.0025));
+            drawRoundedRectPath(ctx, x, y, slotW, slotH, radius);
+            ctx.stroke();
+          }
+
+          // 5. Teks kaki bingkai
+          ctx.fillStyle = theme.exportText;
+          ctx.font = `600 ${Math.round(W * 0.018)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(frame.footerText.toUpperCase(), W / 2, H - Math.round(footerH * 0.42));
+
+          // 6. Jana Blob PNG HD untuk Galeri Telefon (Web Share) & Muat Turun
+          const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+          const fileName = `TokMat-TokInson-${frame.id}-${theme.id}-HD-${timestamp}.png`;
+          const blob = await canvasToBlob(canvas, 'image/png');
+
+          if (state.latestExport.blobUrl) {
+            URL.revokeObjectURL(state.latestExport.blobUrl);
+          }
+
+          const blobUrl = URL.createObjectURL(blob);
+          const file = typeof File === 'function'
+            ? new File([blob], fileName, { type: 'image/png' })
+            : null;
+
+          state.latestExport = { blobUrl, file, fileName };
+
+          // Paparkan modal hasil supaya pengguna sentiasa dapat simpan ke Galeri
+          const supportsNativeShare = canShareFiles(file);
+          el.resultPreviewImg.src = blobUrl;
+          el.btnNativeShare.classList.toggle('hidden', !supportsNativeShare);
+          el.resultModal.classList.remove('hidden');
+
+          // Pada laptop/desktop tanpa Web Share fail, terus muat turun fail PNG
+          if (!supportsNativeShare) {
+            triggerBlobDownload();
+          } else {
+            showToast('Foto HD sedia! Tekan "Simpan ke Galeri / Kongsi" atau tekan & tahan gambar.', 'success');
+          }
+        } catch (err) {
+          showToast('Gagal menjana fail PNG. Sila cuba lagi.', 'error');
+        } finally {
+          el.btnDownload.disabled = false;
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 11B. SKRIN PENUH PERINGKAT APLIKASI (KAMERA KEKAL DALAM BINGKAI)
+      // --------------------------------------------------------------------------
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      function isNativeFullscreen() {
+        return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function syncFullscreenUI() {
+        const active = isNativeFullscreen() || state.isAppFocusMode;
+        el.fsLabel.textContent = active ? 'Keluar Skrin Penuh' : 'Skrin Penuh';
+        el.iconFsEnter.classList.toggle('hidden', active);
+        el.iconFsExit.classList.toggle('hidden', !active);
+
+        // Pastikan kamera tidak terhenti apabila masuk atau keluar daripada skrin penuh
+        if (state.cameraActive && state.activeSlotIndex !== -1) {
+          setTimeout(() => ensureCameraPlaying(), 120);
+        }
+      }
+
+      async function toggleAppFullscreen() {
+        // Pada iPhone/iPad, guna mod fokus penuh supaya aliran kamera tidak pernah dihentikan oleh iOS
+        if (!isIOS) {
+          try {
+            if (isNativeFullscreen()) {
+              if (document.exitFullscreen) {
+                await document.exitFullscreen();
+              } else if (document.webkitExitFullscreen) {
+                await document.webkitExitFullscreen();
+              }
+              syncFullscreenUI();
+              return;
+            } else if (el.appRoot.requestFullscreen) {
+              await el.appRoot.requestFullscreen();
+              syncFullscreenUI();
+              return;
+            } else if (el.appRoot.webkitRequestFullscreen) {
+              await el.appRoot.webkitRequestFullscreen();
+              syncFullscreenUI();
+              return;
+            }
+          } catch (err) {
+            // Jatuh ke mod fokus penuh paparan jika disekat oleh pelayar/iframe
+          }
+        }
+
+        // Fallback Mod Fokus Penuh untuk iOS atau pelayar yang menyekat Fullscreen API
+        state.isAppFocusMode = !state.isAppFocusMode;
+        el.appRoot.classList.toggle('app-focus-mode', state.isAppFocusMode);
+        syncFullscreenUI();
+      }
+
+      // --------------------------------------------------------------------------
+      // 12. PENGENDALI ACARA (EVENT LISTENERS)
+      // --------------------------------------------------------------------------
+      // Tukar mod bingkai tanpa kehilangan gambar yang sudah diambil
+      el.frameTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          if (state.isCountingDown) return;
+          const nextFrameId = tab.dataset.frame;
+          if (!FRAMES[nextFrameId] || nextFrameId === state.currentFrameId) return;
+
+          state.currentFrameId = nextFrameId;
+          const nextFrame = getCurrentFrame();
+          const nextEmpty = findNextEmptySlot(nextFrame);
+          state.activeSlotIndex = nextEmpty;
+          renderFrame();
+
+          const reusedCount = countFilledInCurrentFrame(nextFrame);
+          if (reusedCount > 0) {
+            showToast(`Bingkai ditukar ke ${nextFrame.name}. ${reusedCount} foto sedia ada digunakan semula.`, 'info');
+          }
+        });
+      });
+
+      // Tukar corak bingkai (3 pilihan corak untuk setiap mod)
+      el.themeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          if (state.isCountingDown) return;
+          const nextThemeId = tab.dataset.theme;
+          if (!FRAME_THEMES[nextThemeId] || nextThemeId === state.currentThemeId) return;
+
+          state.currentThemeId = nextThemeId;
+          renderFrame();
+        });
+      });
+
+      // Muat naik gambar dari galeri telefon
+      el.btnUploadGallery.addEventListener('click', () => {
+        if (state.isCountingDown) return;
+        el.galleryInput.value = '';
+        el.galleryInput.click();
+      });
+
+      el.galleryInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          handleGalleryUpload(e.target.files);
+        }
+      });
+
+      el.btnActivateCamera.addEventListener('click', () => activateCamera(state.facingMode));
+      el.btnCapture.addEventListener('click', startCountdownAndCapture);
+      el.btnDownload.addEventListener('click', exportFrameAsPNG);
+      el.btnStartDemo.addEventListener('click', startDemoCamera);
+      el.btnNativeShare.addEventListener('click', triggerNativeShare);
+      el.btnDirectDownload.addEventListener('click', triggerBlobDownload);
+      el.btnCloseResultModal.addEventListener('click', closeResultModal);
+      el.resultModal.addEventListener('click', (e) => {
+        if (e.target === el.resultModal) closeResultModal();
+      });
+
+      // Tukar kamera depan <-> belakang
+      el.btnSwitchCamera.addEventListener('click', () => {
+        if (!state.cameraActive || state.isDemoMode || state.isCountingDown) return;
+        const nextFacing = state.facingMode === 'user' ? 'environment' : 'user';
+        activateCamera(nextFacing);
+      });
+
+      // Kitar pilihan kira detik: 3 Saat -> 5 Saat -> Segera -> 3 Saat
+      el.btnTimerCycle.addEventListener('click', () => {
+        if (state.isCountingDown) return;
+        const sequence = [3, 5, 0];
+        const nextIdx = (sequence.indexOf(state.countdownSeconds) + 1) % sequence.length;
+        state.countdownSeconds = sequence[nextIdx];
+        el.timerLabel.textContent = state.countdownSeconds === 0 ? 'Segera' : `${state.countdownSeconds} Saat`;
+      });
+
+      // Mula semula semua gambar
+      el.btnResetAll.addEventListener('click', () => {
+        if (state.isCountingDown) return;
+        state.capturedPhotos = [];
+        state.activeSlotIndex = 0;
+        renderFrame();
+        showToast('Semua ruang foto dikosongkan. Sedia untuk sesi baharu!', 'info');
+      });
+
+      // Skrin Penuh
+      el.btnFullscreen.addEventListener('click', toggleAppFullscreen);
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+      // Sambung semula video secara automatik jika keluar daripada skrin penuh atau dijeda oleh pelayar mudah alih
+      el.liveVideo.addEventListener('webkitbeginfullscreen', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        try {
+          if (typeof el.liveVideo.webkitExitFullscreen === 'function') {
+            el.liveVideo.webkitExitFullscreen();
+          }
+        } catch (_) {}
+        showToast('Jika pelayar dalam aplikasi memaksa skrin penuh video, buka pautan ini terus di Safari atau Chrome.', 'info');
+      });
+      el.liveVideo.addEventListener('webkitendfullscreen', ensureCameraPlaying);
+      el.liveVideo.addEventListener('pause', () => {
+        if (state.cameraActive && state.activeSlotIndex !== -1 && !document.hidden) {
+          ensureCameraPlaying();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) ensureCameraPlaying();
+      });
+
+      // Pintasan papan kekunci (Spacebar) pada komputer riba untuk mengambil gambar
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && state.cameraActive && !state.isCountingDown && state.activeSlotIndex !== -1) {
+          if (document.activeElement && ['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) return;
+          e.preventDefault();
+          startCountdownAndCapture();
+        }
+      });
+
+      // Togol Bunyi
+      el.btnToggleSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.iconSoundOn.classList.toggle('hidden', !state.soundEnabled);
+        el.iconSoundOff.classList.toggle('hidden', state.soundEnabled);
+      });
+
+      // Tutup toast
+      el.toastClose.addEventListener('click', () => el.toastBanner.classList.add('hidden'));
+
+      // Bersihkan aliran kamera apabila halaman ditutup
+      window.addEventListener('beforeunload', stopCurrentStream);
+
+      // --------------------------------------------------------------------------
+      // 13. MULA APLIKASI
+      // --------------------------------------------------------------------------
+      window.addEventListener('DOMContentLoaded', () => {
+        renderFrame();
+        syncFullscreenUI();
+      });
+    })();
+  </script>
+</body>
+</html>
